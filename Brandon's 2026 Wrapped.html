@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brandon’s 2026 Wrapped</title>
+<meta name="claude:search" content="An interactive, Spotify Wrapped-style year in review for 2026 about a new cybersecurity graduate. Tap through animated slides with a typewriter intro, tappable certification cards, a mini SOC alert triage game, count-up stats and emoji reactions. Dark neon cyber look.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--g:#00f5a0;--v:#8b5cf6;--p:#ff4d8d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#05050c;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:460px;margin:0 auto;overflow:hidden;background:#07070f}
+canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;gap:4px;z-index:5}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars i.d b{width:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:70px 28px 56px;opacity:0;pointer-events:none;transition:opacity .4s}
+.slide.on{opacity:1;pointer-events:auto}
+.bg{position:absolute;inset:0;z-index:-1;opacity:.9}
+.bg:after{content:"";position:absolute;width:140%;aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.55;background:var(--c2);top:-30%;left:-30%;animation:fl 9s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(25%,35%) scale(1.2)}}
+.slide>*{opacity:0;transform:translateY(24px)}
+.slide.on>*{animation:up .6s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.on>*:nth-child(2){animation-delay:.1s}.slide.on>*:nth-child(3){animation-delay:.25s}.slide.on>*:nth-child(4){animation-delay:.4s}.slide.on>*:nth-child(5){animation-delay:.55s}
+.slide>.bg{opacity:1;transform:none;animation:none!important}
+@keyframes up{to{opacity:1;transform:none}}
+.k{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--g);margin-bottom:14px;font-weight:700}
+.big{font-size:clamp(44px,15vw,72px);font-weight:900;line-height:.95;letter-spacing:-.04em}
+.h{font-size:clamp(30px,9.5vw,44px);font-weight:900;line-height:1.02;letter-spacing:-.03em}
+.grad{background:linear-gradient(90deg,var(--g),var(--v),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+p{font-size:18px;line-height:1.4;margin-top:16px;color:#dcdcf0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:99px;font-size:15px;font-weight:600;backdrop-filter:blur(6px)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.cur:after{content:"▌";animation:bl 1s steps(1) infinite;color:var(--g)}
+@keyframes bl{50%{opacity:0}}
+.hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:0;right:0;text-align:center;font-size:12px;color:#888;z-index:4}
+.certs{display:grid;gap:10px;margin-top:20px}
+.cert{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;text-align:left;color:#fff;font-size:17px;font-weight:800;cursor:pointer;transition:.25s}
+.cert small{display:block;font-weight:400;font-size:14px;color:#cfd;max-height:0;overflow:hidden;opacity:0;transition:.3s}
+.cert.o{background:linear-gradient(90deg,rgba(0,245,160,.25),rgba(139,92,246,.25));border-color:var(--g)}
+.cert.o small{max-height:80px;opacity:1;margin-top:6px}
+.box{margin-top:18px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px;font-size:14px;line-height:1.45}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;color:#06060c;background:var(--g)}
+.btn.b{background:#fff}
+.fb{margin-top:10px;font-weight:700;min-height:20px;color:var(--g)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px}
+.stats b{font-size:46px;font-weight:900;display:block;line-height:1}
+.stats span{font-size:14px;color:#ccd}
+.stars{font-size:34px;letter-spacing:6px;margin-top:18px;color:#ffd24d}
+.rx{display:flex;gap:8px;margin-top:20px}
+.rx button{flex:1;font-size:26px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 0;cursor:pointer}
+.fly{position:absolute;bottom:120px;font-size:32px;pointer-events:none;animation:fy 1.4s ease-out forwards;z-index:9}
+@keyframes fy{to{transform:translateY(-300px) rotate(20deg);opacity:0}}
+.row2{display:flex;gap:10px;margin-top:14px}
+.btn2{background:#fff;color:#111;border:0;padding:12px 18px;border-radius:99px;font-weight:800;font-size:15px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slide>*{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+<div class="bars" id="bars"></div>
+
+<section class="slide" style="--c2:#6a1fd6"><div class="bg"></div>
+<div class="k mono">session start · 2026</div>
+<div class="mono" style="font-size:20px;color:var(--g)" id="tw"></div>
+<div class="big" style="margin-top:18px">Brandon’s<br><span class="grad">2026 Wrapped</span></div>
+<p>Classroom to security desk, in one tap-through. Tap the right side to begin.</p></section>
+
+<section class="slide" style="--c2:#ff4d8d"><div class="bg"></div>
+<div class="k">May</div><div class="h">I <span class="grad">graduated.</span></div>
+<p>B.S. in Criminal Justice with a Cybersecurity minor from Prairie View A&amp;M University.</p>
+<div class="chips"><span>🎓 Class of 2026</span><span>Prairie View A&amp;M</span></div></section>
+
+<section class="slide" style="--c2:#00f5a0"><div class="bg"></div>
+<div class="k mono">&gt; certs --unlock</div><div class="h">Three badges.<br><span class="grad">Tap to reveal.</span></div>
+<div class="certs">
+<button class="cert">CompTIA Security+<small>The industry baseline for core security skills: threats, risk, networks and incident response.</small></button>
+<button class="cert">Azure Fundamentals<small>Cloud concepts and Microsoft Azure basics, which matter because so much of security now lives in the cloud.</small></button>
+<button class="cert">ISC2 Certified in Cybersecurity<small>An entry-level credential covering security principles, access control and security operations.</small></button></div></section>
+
+<section class="slide" style="--c2:#4776e6"><div class="bg"></div>
+<div class="k">Nov 2025 – May 2026</div><div class="h">Learning <span class="grad">on the job.</span></div>
+<p>Cybersecurity Analyst Apprenticeship at PVAMU, working tickets in ConnectWise, alongside CodePath Intermediate Cybersecurity.</p>
+<div class="chips"><span>🛠 Apprenticeship</span><span>CodePath</span><span>ConnectWise</span></div></section>
+
+<section class="slide" style="--c2:#0b8f5c"><div class="bg"></div>
+<div class="k mono">lab era</div><div class="h">Built it. Broke it. <span class="grad">Investigated it.</span></div>
+<div class="chips"><span>AWS SOC lab</span><span>Wireshark IR</span><span>VirtualBox homelab</span><span>TryHackMe</span></div>
+<div class="box mono"><div id="al">🚨 Alert: 40 failed logins in 2 min from one IP, then 1 success.</div>
+<div class="row"><button class="btn" data-a="e">Escalate</button><button class="btn b" data-a="c">Close</button></div><div class="fb" id="fb">Your call, analyst.</div></div></section>
+
+<section class="slide" style="--c2:#f7971e"><div class="bg"></div>
+<div class="k">September</div><div class="h">First <span class="grad">big-kid</span> job.</div>
+<p>Started as a Financial Crimes Specialist II, learning how real investigations run when real money is on the line.</p>
+<div class="chips"><span>🔍 Financial crimes</span><span>Irving, TX</span></div></section>
+
+<section class="slide" style="--c2:#243b55"><div class="bg"></div>
+<div class="k mono">side quest</div><div class="h">I built a <span class="grad">book tracker.</span></div>
+<p>A terminal app on my MacBook with a reading timer, reviews, star ratings and online book search.</p>
+<div class="stars" id="st">☆☆☆☆☆</div></section>
+
+<section class="slide" style="--c2:#8b5cf6"><div class="bg"></div>
+<div class="k">The 2026 scoreboard</div><div class="h">By the <span class="grad">numbers.</span></div>
+<div class="stats"><div><b data-n="3">0</b><span>certifications</span></div><div><b data-n="4">0</b><span>hands-on projects</span></div><div><b data-n="1">0</b><span>degree earned</span></div><div><b data-n="1">0</b><span>first career job</span></div></div></section>
+
+<section class="slide" style="--c2:#ee0979"><div class="bg"></div>
+<div class="k">Season finale</div><div class="h">Still going: <span class="grad">applying, learning, leveling up.</span></div>
+<p>Sending SOC and cybersecurity analyst applications and exploring a master’s in cybersecurity.</p></section>
+
+<section class="slide" style="--c2:#00f5a0"><div class="bg"></div>
+<div class="k">2027</div><div class="big"><span class="grad">Blue team<br>mode.</span></div>
+<p>Goal: a SOC analyst seat, defending what matters. Thanks for watching my year. React below!</p>
+<div class="rx"><button>🔥</button><button>👏</button><button>🛡️</button><button>🚀</button></div>
+<div class="row2"><button class="btn2" id="rp">Replay ↺</button><button class="btn2" id="cp">Copy link</button></div></section>
+
+<div class="hint">tap right · tap left · swipe</div>
+</div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.slide')),B=document.getElementById('bars'),i=0,t0=0,app=document.getElementById('app');
+S.forEach(function(){var d=document.createElement('i');d.innerHTML='<b></b>';B.appendChild(d)});
+var txt='> whoami: brandon_morrison',tw=document.getElementById('tw'),tt;
+function type(){clearInterval(tt);var n=0;tw.className='mono cur';tw.textContent='';tt=setInterval(function(){tw.textContent=txt.slice(0,++n);if(n>=txt.length){clearInterval(tt)}},55)}
+function count(s){[].forEach.call(s.querySelectorAll('[data-n]'),function(e){var m=+e.dataset.n,n=0;e.textContent=0;var t=setInterval(function(){n++;e.textContent=n;if(n>=m)clearInterval(t)},260)})}
+function stars(s){var el=document.getElementById('st'),n=0;el.textContent='☆☆☆☆☆';if(s!==6)return;var t=setInterval(function(){n++;el.textContent='★'.repeat(n)+'☆'.repeat(5-n);if(n>=5)clearInterval(t)},350)}
+function go(n){
+ n=Math.max(0,Math.min(S.length-1,n));i=n;
+ S.forEach(function(s,k){s.classList.toggle('on',k===i)});
+ [].forEach.call(B.children,function(b,k){b.className=k<=i?'d':''});
+ if(i===0)type();if(i===7)count(S[7]);stars(i);
+ if(navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}
+}
+app.addEventListener('click',function(e){
+ if(e.target.closest('button'))return;
+ var r=app.getBoundingClientRect();go(e.clientX-r.left<r.width/3?i-1:i+1);
+});
+app.addEventListener('touchstart',function(e){t0=e.touches[0].clientX},{passive:true});
+app.addEventListener('touchend',function(e){if(e.target.closest('button'))return;var d=e.changedTouches[0].clientX-t0;if(Math.abs(d)>60){go(d<0?i+1:i-1)}});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+[].forEach.call(document.querySelectorAll('.cert'),function(c){c.addEventListener('click',function(){c.classList.toggle('o')})});
+[].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.addEventListener('click',function(){
+ document.getElementById('fb').textContent=b.dataset.a==='e'?'✅ Escalate. Brute force followed by a success looks like a compromised account.':'⚠️ Risky. That one success after 40 failures is the red flag. Escalate it.'})});
+[].forEach.call(document.querySelectorAll('.rx button'),function(b){b.addEventListener('click',function(){
+ var f=document.createElement('div');f.className='fly';f.textContent=b.textContent;f.style.left=(20+Math.random()*60)+'%';app.appendChild(f);setTimeout(function(){f.remove()},1500)})});
+document.getElementById('rp').addEventListener('click',function(){go(0)});
+document.getElementById('cp').addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(location.href).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy from address bar'})}catch(e){b.textContent='Copy from address bar'}});
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),W,H,cols,dr;
+function rs(){W=cv.width=app.clientWidth;H=cv.height=app.clientHeight;cols=Math.floor(W/16);dr=[];for(var k=0;k<cols;k++)dr[k]=Math.random()*H/16}
+rs();window.addEventListener('resize',rs);
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){
+ x.fillStyle='rgba(5,5,12,.12)';x.fillRect(0,0,W,H);x.fillStyle='#00f5a0';x.font='14px monospace';
+ for(var k=0;k<cols;k++){x.fillText(Math.random()>.5?'1':'0',k*16,dr[k]*16);if(dr[k]*16>H&&Math.random()>.97)dr[k]=0;dr[k]++}
+},70);
+go(0);
+})();
+</script>
+</body>
+</html>
